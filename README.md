@@ -44,8 +44,9 @@ The Arduino reads two temperature sensors, controls a PWM fan and a heater relay
 │   └── run.ipynb                   # Notebook helper to launch the server
 ├── Assets/                         # Unity scene assets (SampleScene)
 ├── docs/
-│   ├── photos/                      # Hardware prototype and team photos
-│   └── screenshots/                 # Unity editor screenshots
+│   ├── WIRING.md                   # Wiring reference, pin mapping, and safety notes
+│   ├── photos/                     # Hardware prototype, team, and wiring reference photos
+│   └── screenshots/                # Unity editor screenshots
 ├── requirements.txt                # Python dependencies
 └── README.md
 ```
