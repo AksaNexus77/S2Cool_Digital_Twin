@@ -56,19 +56,20 @@ The Arduino reads two temperature sensors, controls a PWM fan and a heater relay
 
 *Hardware prototype — two DC fans, breadboard, motor driver module, and Arduino Uno.*
 
-![Wiring reference for the room digital twin](docs/photos/wiring-reference.jpeg)
+![Wiring reference for the room digital twin](docs/photos/wiring-reference-cropped.jpeg)
 
-*Wiring reference — DS18B20 sensors, L298N driver, 12 V power rail, and 4-wire fans.*
+*Wiring reference — DS18B20 sensors, L298N driver, 12 V power rail, and 4-wire fans. See [docs/WIRING.md](docs/WIRING.md) for the full pin mapping, power rail connections, and safety notes.*
 
 | Component | Arduino pin | Notes |
 | --- | --- | --- |
-| DS18B20 sensor 1 | D2 | OneWire bus, 4.7 kΩ pull-up to VCC |
+| DS18B20 sensor 1 | D2 | OneWire bus; VCC → 5V, GND → GND |
 | DS18B20 sensor 2 | D2 | Same OneWire bus, addressed by ROM |
+| DS18B20 pull-up | — | 4.7 kΩ resistor between DATA (D2) and 5V |
 | Fan PWM / MOSFET or driver | D9 | OFF=0, LOW=200, MEDIUM=225, HIGH=255 |
 | Fan tachometer | D3 | `INPUT_PULLUP` |
-| Heater driver enable (ENB) | D10 | `HIGH` = heater on |
-| Heater driver IN3 | D6 | `HIGH` |
-| Heater driver IN4 | D5 | `LOW` |
+| Heater driver enable (L298N ENB) | D10 | `HIGH` = heater on |
+| Heater driver IN3 (L298N) | D6 | `HIGH` |
+| Heater driver IN4 (L298N) | D5 | `LOW` |
 
 ### Firmware behaviour
 
