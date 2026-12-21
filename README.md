@@ -43,12 +43,18 @@ The Arduino reads two temperature sensors, controls a PWM fan and a heater relay
 │   ├── app.ipynb                   # Exploration / development notebook
 │   └── run.ipynb                   # Notebook helper to launch the server
 ├── Assets/                         # Unity scene assets (SampleScene)
-├── docs/screenshots/               # Unity editor screenshots
+├── docs/
+│   ├── photos/                      # Hardware prototype and team photos
+│   └── screenshots/                 # Unity editor screenshots
 ├── requirements.txt                # Python dependencies
 └── README.md
 ```
 
 ## Hardware
+
+![Hardware prototype: two fans, breadboard, motor driver, and Arduino Uno](docs/photos/hardware-prototype.jpeg)
+
+*Hardware prototype — two DC fans, breadboard, motor driver module, and Arduino Uno.*
 
 | Component | Arduino pin | Notes |
 | --- | --- | --- |
@@ -219,6 +225,12 @@ cd S2Cool_Python
 - **`ModuleNotFoundError: No module named 'serial'`** — activate the `.venv` or install `requirements.txt` with the same Python interpreter used to run `app.py`.
 - **Temperature shows `None` / "Waiting for both temperature sensors"** — verify both DS18B20 sensors are wired on D2 with a pull-up resistor and return valid readings.
 - **Fan does not change speed** — confirm the POST body uses one of the supported speeds and that the Arduino is powered and connected.
+
+## Project team
+
+![Team assembling and wiring the S2Cool prototype](docs/photos/team-working.jpeg)
+
+*The team assembling and wiring the fan prototype.*
 
 ## Notes / limitations
 
