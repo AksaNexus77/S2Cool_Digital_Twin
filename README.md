@@ -205,6 +205,22 @@ Response:
 Valid fan speeds: `OFF`, `LOW`, `MEDIUM`, `HIGH` (case-insensitive; `MED` is normalized to `MEDIUM`).
 A missing `fanSpeed` field returns HTTP `400` with `"success": false`; an unknown/non-string value or an unavailable serial port returns HTTP `200` with `"success": false`. See [docs/API.md](docs/API.md) for the full API reference.
 
+### Quick API test
+
+PowerShell:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:5000/data
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:5000/updateFan -ContentType 'application/json' -Body '{"fanSpeed":"MEDIUM"}'
+```
+
+curl:
+
+```bash
+curl http://127.0.0.1:5000/data
+curl -X POST http://127.0.0.1:5000/updateFan -H "Content-Type: application/json" -d '{"fanSpeed":"MEDIUM"}'
+```
+
 ### Temperature → fan recommendation logic
 
 Defined in `S2Cool_Python/analysis.py`:
