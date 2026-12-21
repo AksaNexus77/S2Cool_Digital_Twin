@@ -4,6 +4,19 @@ This guide maps every connection between the Arduino Uno, the two DS18B20 temper
 
 ![Room digital twin wiring reference](photos/wiring-reference-cropped.jpeg)
 
+## Pin quick reference
+
+| Arduino pin | Connection |
+| --- | --- |
+| D2 | OneWire DATA for both DS18B20 sensors |
+| D3 | Fan tachometer input (optional) |
+| D5 | L298N IN4 |
+| D6 | L298N IN3 |
+| D9 | Fan PWM (pin 4 of both 4-wire fans) |
+| D10 | L298N enable B (ENB) |
+| 5V | DS18B20 VCC and 4.7 kΩ pull-up resistor |
+| GND | Shared ground rail with the 12 V supply |
+
 ## DS18B20 temperature sensors
 
 Both sensors share a single OneWire bus on Arduino pin **D2**.
