@@ -65,11 +65,17 @@ The Arduino reads two temperature sensors, controls a PWM fan and a heater relay
 | DS18B20 sensor 1 | D2 | OneWire bus; VCC → 5V, GND → GND |
 | DS18B20 sensor 2 | D2 | Same OneWire bus, addressed by ROM |
 | DS18B20 pull-up | — | 4.7 kΩ resistor between DATA (D2) and 5V |
-| Fan PWM / MOSFET or driver | D9 | OFF=0, LOW=200, MEDIUM=225, HIGH=255 |
-| Fan tachometer | D3 | `INPUT_PULLUP` |
+| Fan PWM (4-wire fan, pin 4) | D9 | OFF=0, LOW=200, MEDIUM=225, HIGH=255 |
+| Fan tachometer (pin 3) | D3 | Optional; `INPUT_PULLUP` |
+| Fan +12V (pin 2) | — | 12V breadboard share rail (both fans) |
+| Fan GND (pin 1) | — | Shared ground rail |
+| L298N VCC | — | 12V breadboard share rail |
+| L298N GND | — | Shared ground rail |
+| 12V power supply | — | Supply (+) to 12V rail, GND to shared ground rail |
 | Heater driver enable (L298N ENB) | D10 | `HIGH` = heater on |
 | Heater driver IN3 (L298N) | D6 | `HIGH` |
 | Heater driver IN4 (L298N) | D5 | `LOW` |
+| L298N ENA, IN1, IN2, OUT1, OUT2 | — | Not connected (unused) |
 
 ### Firmware behaviour
 
