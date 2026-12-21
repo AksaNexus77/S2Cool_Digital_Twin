@@ -1,0 +1,227 @@
+# S2Cool Digital Twin
+
+An end-to-end **room cooling digital twin** built with an Arduino Uno, a Python Flask bridge, and a Unity 3D visualization.
+
+The Arduino reads two temperature sensors, controls a PWM fan and a heater relay, and streams live readings over serial. The Python backend turns those readings into a room state and fan recommendation, exposes a small REST API, and forwards fan commands from Unity back to the Arduino. Unity polls the API to visualize the room, the two fans, and live temperature/humidity values.
+
+![Unity UI](docs/screenshots/unity-ui.png)
+
+## Architecture
+
+```text
++----------------------------+      USB Serial (9600 baud)      +---------------------------+
+| Arduino Uno                | <------------------------------> | Python Flask backend      |
+| - 2x DS18B20 temperature   |   avg,humidity,currentFan,s1,s2  | - serial_reader.py        |
+| - PWM fan on pin 9         |   OFF/LOW/MEDIUM/HIGH commands   | - analysis.py / models.py |
+| - Heater relay on ENB/IN3/4|                                  | - REST API on port 5000   |
++----------------------------+                                  +-------------+-------------+
+                                                                              ^
+                                                                              | HTTP / JSON
+                                                                              v
+                                                                +---------------------------+
+                                                                | Unity 6 visualization     |
+                                                                | - room + twin fans        |
+                                                                | - temp/humidity UI        |
+                                                                | - fan speed controls      |
+                                                                +---------------------------+
+```
+
+## Repository layout
+
+```text
+.
+├── S2Cool_Arduino/
+│   └── room_twin_arduino.ino       # Arduino Uno firmware (sensors, fan, heater)
+├── S2Cool_Python/
+│   ├── app.py                      # Flask REST API
+│   ├── config.py                   # Serial port, baud rate, intervals, thresholds
+│   ├── models.py                   # Shared in-memory RoomData state
+│   ├── analysis.py                 # Temperature -> comfort status / fan speed logic
+│   ├── serial_reader.py            # Real Arduino serial bridge (background thread)
+│   ├── serial_readerTest.py        # Hardware-free simulator / test bridge
+│   ├── test.py                     # Quick serial port diagnostic helper
+│   ├── app.ipynb                   # Exploration / development notebook
+│   └── run.ipynb                   # Notebook helper to launch the server
+├── Assets/                         # Unity scene assets (SampleScene)
+├── docs/screenshots/               # Unity editor screenshots
+├── requirements.txt                # Python dependencies
+└── README.md
+```
+
+## Hardware
+
+| Component | Arduino pin | Notes |
+| --- | --- | --- |
+| DS18B20 sensor 1 | D2 | OneWire bus, 4.7 kΩ pull-up to VCC |
+| DS18B20 sensor 2 | D2 | Same OneWire bus, addressed by ROM |
+| Fan PWM / MOSFET or driver | D9 | OFF=0, LOW=200, MEDIUM=225, HIGH=255 |
+| Fan tachometer | D3 | `INPUT_PULLUP` |
+| Heater driver enable (ENB) | D10 | `HIGH` = heater on |
+| Heater driver IN3 | D6 | `HIGH` |
+| Heater driver IN4 | D5 | `LOW` |
+
+### Firmware behaviour
+
+- Samples both sensors every 2 seconds and sends one line over serial:
+  `average,humidity,currentFanSpeed,sensor1,sensor2`
+- Humidity is currently sent as `0.00` placeholder; invalid temperatures are sent as `NA`.
+- Fan speeds: `OFF`, `LOW`, `MEDIUM`, `HIGH` (the firmware also accepts `MED` as an alias for `MEDIUM`).
+- Heater control (automatic mode):
+  - turns on when average temperature < **29.9 °C**
+  - turns off when average temperature > **35.0 °C**
+  - independent safety cutoff: heater is disabled if either sensor reads ≥ **40.0 °C**
+- Serial commands from Python: `OFF`, `LOW`, `MEDIUM`, `HIGH`, `HEATON`, `HEATOFF`, `HEATAUTO`.
+
+## Python backend
+
+### Prerequisites
+
+- Python 3.10+ (developed/tested with Python 3.13 on Windows)
+- Arduino IDE with the **OneWire** and **DallasTemperature** libraries (for the firmware)
+- A connected Arduino on the configured serial port (default `COM4`)
+
+### Setup
+
+Run from the repository root:
+
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+The virtual environment `.venv/` (and the older `S2Cool_Python/.venv/`) is ignored by Git.
+
+Adjust the serial port and thresholds in `S2Cool_Python/config.py` if needed:
+
+```python
+SERIAL_PORT = "COM4"
+BAUD_RATE = 9600
+UPDATE_INTERVAL = 1
+```
+
+### Run the API server
+
+```powershell
+cd S2Cool_Python
+..\.venv\Scripts\python.exe app.py
+```
+
+The server listens on `http://0.0.0.0:5000`:
+
+- `http://127.0.0.1:5000/` — health message
+- `http://127.0.0.1:5000/data` — current room state as JSON
+- `http://127.0.0.1:5000/updateFan` — POST `{ "fanSpeed": "LOW" }`
+
+> **No Arduino connected?** In `S2Cool_Python/app.py`, comment out
+> `from serial_reader import start_serial, send_fan_command` and uncomment
+> `from serial_readerTest import start_serial, send_fan_command` to run a
+> simulated sensor loop that cycles through temperatures every 8 seconds.
+
+### REST API
+
+`GET /data`
+
+```json
+{
+  "temperature": 28.5,
+  "humidity": 0.0,
+  "status": "Cool",
+  "sensor1Temperature": 27.5,
+  "sensor2Temperature": 29.5,
+  "averageTemperature": 28.5,
+  "recommendedFanSpeed": "OFF",
+  "currentFanSpeed": "LOW"
+}
+```
+
+`POST /updateFan`
+
+Request:
+
+```json
+{ "fanSpeed": "MEDIUM" }
+```
+
+Response:
+
+```json
+{ "success": true, "currentFanSpeed": "MEDIUM" }
+```
+
+Valid fan speeds: `OFF`, `LOW`, `MEDIUM`, `HIGH` (case-insensitive; `MED` is normalized to `MEDIUM`).
+An invalid or missing `fanSpeed` returns HTTP `400` with `"success": false`.
+
+### Temperature → fan recommendation logic
+
+Defined in `S2Cool_Python/analysis.py`:
+
+| Average temperature | Status | Recommended fan |
+| --- | --- | --- |
+| < 28.8 °C | Cool | OFF |
+| 28.8 – < 30 °C | Comfortable | LOW |
+| 30 – < 33 °C | Warm | MEDIUM |
+| ≥ 33 °C | Hot | HIGH |
+
+If either sensor is invalid/disconnected, the backend reports `"Waiting for both temperature sensors"` and waits for valid readings.
+
+### Serial protocol
+
+Arduino → Python (one line per sample):
+
+```text
+28.50,0.00,LOW,27.50,29.50
+```
+
+Python → Arduino (newline-terminated command):
+
+```text
+MEDIUM
+```
+
+### Serial diagnostic
+
+```powershell
+cd S2Cool_Python
+..\.venv\Scripts\python.exe test.py
+```
+
+Opens `COM3` at 115200 baud and prints whether the port is available (edit the port for your board).
+
+## Arduino firmware
+
+1. Open `S2Cool_Arduino/room_twin_arduino.ino` in the Arduino IDE.
+2. Install the **OneWire** and **DallasTemperature** libraries via Library Manager.
+3. Select **Arduino Uno** and the correct port, then upload.
+4. Close the Arduino Serial Monitor before starting the Python server — only one process can hold the serial port at a time.
+
+## Unity visualization
+
+The Unity project (Unity 6 LTS) polls the Flask API and renders a room containing two modeled fans, a temperature/humidity overlay, and fan-speed controls.
+
+![Unity scripts](docs/screenshots/unity-scripts.png)
+
+Included in this repository is the scene under `Assets/Scenes/SampleScene.unity` plus reference screenshots. Start the Flask server first, then run the Unity scene and confirm the API is reachable at `http://127.0.0.1:5000`.
+
+## Notebooks
+
+The notebooks in `S2Cool_Python/` document how the serial bridge and Flask API were developed. They are optional; you can open them with VS Code or Jupyter if you install Jupyter separately:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install jupyter
+cd S2Cool_Python
+..\.venv\Scripts\python.exe -m jupyter notebook
+```
+
+## Troubleshooting
+
+- **`SerialException: could not open port COM4`** — check `config.SERIAL_PORT` and close the Arduino Serial Monitor. On Windows, confirm the port in Device Manager → Ports (COM & LPT).
+- **`ModuleNotFoundError: No module named 'serial'`** — activate the `.venv` or install `requirements.txt` with the same Python interpreter used to run `app.py`.
+- **Temperature shows `None` / "Waiting for both temperature sensors"** — verify both DS18B20 sensors are wired on D2 with a pull-up resistor and return valid readings.
+- **Fan does not change speed** — confirm the POST body uses one of the supported speeds and that the Arduino is powered and connected.
+
+## Notes / limitations
+
+- Room state is held in memory in a single Flask process (no database/persistence).
+- Humidity is a placeholder value until a humidity sensor is added.
+- The serial thread is daemonized and exits with the process; reconnect the server after unplugging the Arduino.
