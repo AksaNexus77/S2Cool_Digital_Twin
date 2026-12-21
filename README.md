@@ -244,6 +244,10 @@ cd S2Cool_Python
 
 *The team assembling and wiring the fan prototype.*
 
+![Team member wiring the Arduino and breadboard prototype](docs/photos/team-wiring.jpeg)
+
+*Wiring the Arduino Uno, breadboard, L298N driver, and fans.*
+
 ## Notes / limitations
 
 - Room state is held in memory in a single Flask process (no database/persistence).
