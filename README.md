@@ -44,6 +44,7 @@ The Arduino reads two temperature sensors, controls a 4-wire PWM fan and an L298
 │   └── run.ipynb                   # Notebook helper to launch the server
 ├── Assets/                         # Unity scene assets (SampleScene)
 ├── docs/
+│   ├── API.md                      # REST API reference and request/response examples
 │   ├── WIRING.md                   # Wiring reference, pin mapping, and safety notes
 │   ├── photos/                     # Hardware prototype, team, and wiring reference photos
 │   └── screenshots/                # Unity editor screenshots
@@ -138,6 +139,8 @@ The server listens on `http://0.0.0.0:5000`:
 
 ### REST API
 
+Full request/response details: [docs/API.md](docs/API.md).
+
 `GET /data`
 
 ```json
@@ -168,7 +171,7 @@ Response:
 ```
 
 Valid fan speeds: `OFF`, `LOW`, `MEDIUM`, `HIGH` (case-insensitive; `MED` is normalized to `MEDIUM`).
-An invalid or missing `fanSpeed` returns HTTP `400` with `"success": false`.
+A missing `fanSpeed` field returns HTTP `400` with `"success": false`; an unknown/non-string value or an unavailable serial port returns HTTP `200` with `"success": false`. See [docs/API.md](docs/API.md) for the full API reference.
 
 ### Temperature → fan recommendation logic
 
