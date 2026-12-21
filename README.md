@@ -4,7 +4,22 @@ An end-to-end **room cooling digital twin** built with an Arduino Uno, a Python 
 
 The Arduino reads two temperature sensors, controls a 4-wire PWM fan and an L298N-driven heater, and streams live readings over serial. The Python backend turns those readings into a room state and fan recommendation, exposes a small REST API, and forwards fan commands from Unity back to the Arduino. Unity polls the API to visualize the room, the two fans, and live temperature/humidity values.
 
+## Highlights
+
+- Dual DS18B20 temperature sensing with per-sensor, average, and comfort-status readings
+- Arduino Uno firmware with PWM fan control, L298N heater control, and a 40 °C safety cutoff
+- Flask REST API (`/data`, `/updateFan`) bridging USB serial and HTTP
+- Hardware-free simulator mode for developing without an Arduino
+- Unity 6 room visualization with twin fans and a live temperature/humidity overlay
+- Wiring guide, API reference, and prototype/team photos under `docs/`
+
 ![Unity UI](docs/screenshots/unity-ui-cropped.png)
+
+## Documentation
+
+- [README.md](README.md) — project overview, setup, usage, and troubleshooting
+- [docs/WIRING.md](docs/WIRING.md) — hardware wiring reference, pin mapping, and safety notes
+- [docs/API.md](docs/API.md) — REST API endpoints, response fields, and test commands
 
 ## Architecture
 
