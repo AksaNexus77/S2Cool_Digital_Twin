@@ -111,13 +111,14 @@ python -m pip install -r requirements.txt
 
 The virtual environment `.venv/` (and the older `S2Cool_Python/.venv/`) is ignored by Git.
 
-Adjust the serial port and thresholds in `S2Cool_Python/config.py` if needed:
+Adjust the serial port and baud rate in `S2Cool_Python/config.py` if needed:
 
 ```python
 SERIAL_PORT = "COM4"
 BAUD_RATE = 9600
-UPDATE_INTERVAL = 1
 ```
+
+`UPDATE_INTERVAL`, `COOL_LIMIT`, `COMFORT_LIMIT`, and `HOT_LIMIT` in `config.py` are reserved/legacy constants and are not currently referenced at runtime. Fan recommendation thresholds live in `S2Cool_Python/analysis.py`; heater thresholds and the 2-second sensor send interval live in `S2Cool_Arduino/room_twin_arduino.ino`.
 
 ### Run the API server
 
