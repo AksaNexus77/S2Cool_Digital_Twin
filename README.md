@@ -287,7 +287,8 @@ cd S2Cool_Python
 - **`SerialException: could not open port COM4`** — check `config.SERIAL_PORT` and close the Arduino Serial Monitor. On Windows, confirm the port in Device Manager → Ports (COM & LPT).
 - **`ModuleNotFoundError: No module named 'serial'`** — activate the `.venv` or install `requirements.txt` with the same Python interpreter used to run `app.py`.
 - **Temperature shows `None` / "Waiting for both temperature sensors"** — verify both DS18B20 sensors are wired on D2 with a pull-up resistor and return valid readings.
-- **Fan does not change speed** — confirm the POST body uses one of the supported speeds and that the Arduino is powered and connected.
+- **Fan does not change speed / `/updateFan` returns `"success": false`** — ensure the serial port is open and connected, the request sends `Content-Type: application/json`, and `fanSpeed` is a string such as `"MEDIUM"`; recheck `currentFanSpeed` after the next serial sample.
+- **Heater does not turn on** — automatic heating only turns on when both DS18B20 readings are valid and the average temperature is below 29.9 °C. Verify the L298N ENB/IN3/IN4 wiring and 12 V rail, and remember that `HEATOFF` overrides automatic control while the 40 °C safety cutoff disables heating.
 
 ## Project team
 
