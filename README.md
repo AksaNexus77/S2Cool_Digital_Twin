@@ -120,7 +120,7 @@ The Arduino reads two temperature sensors, controls a 4-wire PWM fan and an L298
   - turns on when average temperature < **29.9 °C**
   - turns off when average temperature > **35.0 °C**
   - independent safety cutoff: heater is disabled if either sensor reads ≥ **40.0 °C**
-- Serial commands from Python: `OFF`, `LOW`, `MEDIUM`, `HIGH`, `HEATON`, `HEATOFF`, `HEATAUTO`.
+- Serial commands from Python: `OFF`, `LOW`, `MEDIUM`, `HIGH`, `HEATON`, `HEATOFF` (force heater off), `HEATAUTO` (return to automatic control). Manual `HEATON` still requires both sensors to be valid and below the 40 °C safety cutoff.
 
 ## Python backend
 
