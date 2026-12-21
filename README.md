@@ -67,6 +67,22 @@ The Arduino reads two temperature sensors, controls a 4-wire PWM fan and an L298
 └── README.md
 ```
 
+## Quick start
+
+1. Wire the hardware following [docs/WIRING.md](docs/WIRING.md) — both DS18B20 sensors on D2 (with 4.7 kΩ pull-up), fan PWM on D9, L298N driver on D10/D6/D5, and a shared ground.
+2. In the Arduino IDE install **OneWire** and **DallasTemperature**, open `S2Cool_Arduino/room_twin_arduino.ino`, select **Arduino Uno**, and upload.
+3. Set up Python and start the API from the repository root:
+
+   ```powershell
+   py -3.13 -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   python -m pip install -r requirements.txt
+   cd S2Cool_Python
+   ..\.venv\Scripts\python.exe app.py
+   ```
+
+4. Confirm `http://127.0.0.1:5000/data` returns JSON, then open the Unity scene `Assets/Scenes/SampleScene.unity` and press Play.
+
 ## Hardware
 
 ![Hardware prototype: two fans, breadboard, motor driver, and Arduino Uno](docs/photos/hardware-prototype.jpeg)
