@@ -4,7 +4,7 @@ An end-to-end **room cooling digital twin** built with an Arduino Uno, a Python 
 
 The Arduino reads two temperature sensors, controls a PWM fan and a heater relay, and streams live readings over serial. The Python backend turns those readings into a room state and fan recommendation, exposes a small REST API, and forwards fan commands from Unity back to the Arduino. Unity polls the API to visualize the room, the two fans, and live temperature/humidity values.
 
-![Unity UI](docs/screenshots/unity-ui.png)
+![Unity UI](docs/screenshots/unity-ui-cropped.png)
 
 ## Architecture
 
@@ -205,7 +205,7 @@ Opens `COM3` at 115200 baud and prints whether the port is available (edit the p
 
 The Unity project (Unity 6 LTS) polls the Flask API and renders a room containing two modeled fans, a temperature/humidity overlay, and fan-speed controls.
 
-![Unity scripts](docs/screenshots/unity-scripts.png)
+![Unity scripts](docs/screenshots/unity-scripts-cropped.png)
 
 Included in this repository is the scene under `Assets/Scenes/SampleScene.unity` plus reference screenshots. Start the Flask server first, then run the Unity scene and confirm the API is reachable at `http://127.0.0.1:5000`.
 
