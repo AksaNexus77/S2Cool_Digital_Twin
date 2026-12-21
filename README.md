@@ -240,13 +240,15 @@ cd S2Cool_Python
 
 ## Project team
 
+**Team lead:** Akbar Ali ([@AksaNexus77](https://github.com/AksaNexus77))
+
 ![Team assembling and wiring the S2Cool prototype](docs/photos/team-working.jpeg)
 
 *The team assembling and wiring the fan prototype.*
 
-![Team member wiring the Arduino and breadboard prototype](docs/photos/team-wiring.jpeg)
+![Team lead Akbar Ali wiring the Arduino and breadboard prototype](docs/photos/team-wiring.jpeg)
 
-*Wiring the Arduino Uno, breadboard, L298N driver, and fans.*
+*Team lead Akbar Ali wiring the Arduino Uno, breadboard, L298N driver, and fans.*
 
 ## Notes / limitations
 
