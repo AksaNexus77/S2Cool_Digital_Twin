@@ -56,6 +56,10 @@ The Arduino reads two temperature sensors, controls a PWM fan and a heater relay
 
 *Hardware prototype — two DC fans, breadboard, motor driver module, and Arduino Uno.*
 
+![Wiring reference for the room digital twin](docs/photos/wiring-reference.jpeg)
+
+*Wiring reference — DS18B20 sensors, L298N driver, 12 V power rail, and 4-wire fans.*
+
 | Component | Arduino pin | Notes |
 | --- | --- | --- |
 | DS18B20 sensor 1 | D2 | OneWire bus, 4.7 kΩ pull-up to VCC |
